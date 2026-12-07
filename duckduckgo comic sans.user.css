@@ -1,0 +1,8 @@
+/* ==UserStyle==
+@name        duckduckgo comic sans
+@match       https://duckduckgo.com/*
+==/UserStyle== */
+
+:root, html, body, span, div, a, p, h1 {
+    font-family: "Comic Sans MS" !important;
+}

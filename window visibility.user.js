@@ -5,10 +5,18 @@
 // @weight      900
 // ==/UserScript==
 
-document.hasFocus = function () { console.log("Webpage attempted to get document focus status."); return true; };
-window.hasFocus = function () { console.log("Webpage attempted to get document focus status."); return true; };
+document.hasFocus = function () {
+    console.log("Webpage attempted to get document focus status.");
+    return true;
+};
 
-let eventsToBlock = [
+window.hasFocus = function () {
+    console.log("Webpage attempted to get document focus status.");
+    return true;
+};
+
+
+const eventsToBlock = [
     "visibilitychange",
     "webkitvisibilitychange",
     "mozvisibilitychange",
@@ -23,20 +31,34 @@ let eventsToBlock = [
     "volumechange",
     "popstate",
     "contextmenu",
-]
+];
+
+// const MUTATION_BREAKING = [
+// 
+// ]
+
+// if (!MUTATION_BREAKING.includes(window.location.host)) {
+//     MutationObserver = null;
+//     MutationRecord = null;
+// }
 
 const originalAddEventListener = HTMLElement.prototype.addEventListener;
 HTMLElement.prototype.addEventListener = function(type, listener, options) {
     if (eventsToBlock.includes(type)) {
-        if (this instanceof HTMLInputElement || this instanceof HTMLTextAreaElement || this instanceof HTMLSelectElement || this instanceof HTMLButtonElement || this typeof HTMLFormElement) {
-            console.log(`Permitted form element listner - ${type} on ${this}`)
+        if (this instanceof HTMLInputElement || this instanceof HTMLTextAreaElement || this instanceof HTMLSelectElement || this instanceof HTMLButtonElement || this instanceof HTMLFormElement) {
+            console.info(`Permitted form element listner - ${type} on ${this}`)
             return originalAddEventListener.call(this, type, listener, options);
         }
-        console.log(`Blocked ${type} listener creation on ${this}`);
+        console.warn(`Blocked ${type} listener creation on ${this}`);
         return;
     }
+    console.info(`Permissible ${type} created on ${this}`);
     return originalAddEventListener.call(this, type, listener, options);
 };
+
+HTMLElement.prototype.requestPointerLock = () => {
+    console.info("Blocked pointer lock request.");
+}
 
 document.onvisibilitychange = null;
 window.onvisibilitychange = null;
@@ -67,16 +89,34 @@ window.requestAnimationFrame = function(callback) {
 
 const BREAKING_SITES = [
     "www.youtube.com",
+    "localhost", // need for a few projects
+    "dash.cloudflare.com",
 ];
+
+const VERY_REASONABLE_MODE = [
+    "docs.google.com",
+    "www.united.com",
+    "www.amtrak.com",
+]
+
+let evil = true
 
 if (BREAKING_SITES.includes(window.location.host)) {
     performance.now = function() {
-//         console.log("Webpage attempted to call performance.now.");
+        console.warn("Permitting a call to call performance.now().");
         return Date.now() - realStart + fakeStart;
     }
 } else {
     performance.now = function() {
-//         console.log("Webpage attempted to call performance.now.");
-        return Math.round(600000000 * (1 / (Math.random() + 1)));
+        if (VERY_REASONABLE_MODE.includes(window.location.host)) {
+            console.info(`Blocked performance.now(). Response very reasonable.`);
+            return 1;
+        } else if (evil) {
+            console.warn(`Blocked performance.now(). Response very evil.`);
+            return Math.round(Number.MAX_SAFE_INTEGER * Math.random() * 2);
+        } else {
+            console.info(`Blocked performance.now(). Response reasonable (null).`);
+            return null;
+        }
     }
 }

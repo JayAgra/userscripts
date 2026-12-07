@@ -15,7 +15,7 @@ const sites = {
     "mail.google.com": "#111",
     "www.amazon.com": "#00453e",
     "drive.google.com": "#1b1b1b",
-    "www.instagram.com": "#000",
+    "www.instagram.com": "#002244",
     "www.netflix.com": "#000",
     "en.wikipedia.org": "#101418",
     "americanexpress.com": "#006fcf",
